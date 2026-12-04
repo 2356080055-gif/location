@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout
+    android:id="@+id/rootLayout"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -11,7 +12,7 @@
         android:id="@+id/topBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="24dp"
@@ -24,7 +25,8 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Flash"
             android:src="@android:drawable/ic_menu_compass"
-            app:tint="#FFFFFF" />
+            app:tint="#FFFFFF"
+            android:visibility="gone"/>
 
         <View
             android:layout_width="0dp"
@@ -41,20 +43,22 @@
             app:tint="#FFFFFF" />
     </LinearLayout>
 
-    <!-- Khung Camera & Ảnh xem trước vuông 1:1 kiểu Locket -->
+    <!-- Khung Camera & Ảnh xem trước  -->
     <androidx.cardview.widget.CardView
         android:id="@+id/cardCameraContainer"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginHorizontal="16dp"
+        android:layout_marginStart="0dp"
+        android:layout_marginEnd="0dp"
+        android:layout_marginBottom="10dp"
         app:cardBackgroundColor="#1A1A1A"
-        app:cardCornerRadius="42dp"
-        app:cardElevation="8dp"
-        app:layout_constraintBottom_toTopOf="@id/layoutControls"
-        app:layout_constraintDimensionRatio="1:1"
+        app:cardCornerRadius="10dp"
+        app:cardElevation="0dp"
+        app:layout_constraintBottom_toTopOf="@id/layoutPreviewActions"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/topBar">
+        app:layout_constraintTop_toBottomOf="@id/topBar"
+        >
 
         <FrameLayout
             android:layout_width="match_parent"
@@ -66,6 +70,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 app:scaleType="fillCenter" />
+
+            <View
+                android:id="@+id/focusBox"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:background="@drawable/focus_box"
+                android:visibility="gone" />
 
             <!-- Ảnh vừa chụp hiển thị đè lên khung (giống Locket) -->
             <ImageView
@@ -98,15 +109,70 @@
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </androidx.cardview.widget.CardView>
+
         </FrameLayout>
     </androidx.cardview.widget.CardView>
+    <!-- Hai nút: Chụp lại và Nhận diện -->
+    <LinearLayout
+        android:id="@+id/layoutPreviewActions"
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="16dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/layoutControls"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <!-- Nút chụp lại: nhỏ bên trái -->
+        <ImageButton
+            android:id="@+id/btnRetake"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="12dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_retake"
+            android:contentDescription="Chụp lại"
+            android:scaleType="centerInside"
+            android:padding="10dp"
+            app:tint="#FFFFFF" />
+
+        <!-- Nút nhận diện: lớn ở giữa -->
+        <Button
+            android:id="@+id/btnRecognize"
+            android:layout_width="0dp"
+            android:layout_height="54dp"
+            android:layout_weight="1"
+            android:backgroundTint="#1A4E3A"
+            android:text="NHẬN DIỆN"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <!-- Nút lưu ảnh: nhỏ bên phải -->
+        <ImageButton
+            android:id="@+id/btnSaveImage"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="12dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_download"
+            android:contentDescription="Lưu ảnh"
+            android:scaleType="centerInside"
+            android:padding="10dp"
+            app:tint="#FFFFFF" />
+
+    </LinearLayout>
 
     <!-- Cụm 3 nút dưới cùng: Trái (Xem ảnh) - Giữa (Chụp) - Phải (Xóa ảnh mới chụp) -->
     <LinearLayout
         android:id="@+id/layoutControls"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="44dp"
+        android:layout_marginBottom="16dp"
         android:gravity="center"
         android:orientation="horizontal"
         app:layout_constraintBottom_toBottomOf="parent">
@@ -120,28 +186,42 @@
             android:contentDescription="Ảnh đã chụp"
             android:scaleType="centerInside"
             android:src="@android:drawable/ic_menu_gallery"
+            android:visibility="gone"
             app:tint="#FFFFFF" />
 
-        <!-- Nút giữa: Chụp ảnh tròn viền vàng Locket -->
+        <!-- Nút chụp ảnh: viền trắng bên ngoài, màu xanh bên trong -->
         <androidx.cardview.widget.CardView
             android:id="@+id/btnCapture"
-            android:layout_width="86dp"
-            android:layout_height="86dp"
+            android:layout_width="82dp"
+            android:layout_height="82dp"
             android:layout_marginHorizontal="42dp"
             android:clickable="true"
             android:focusable="true"
             android:foreground="?attr/selectableItemBackground"
-            app:cardBackgroundColor="#FFD600"
+            app:cardBackgroundColor="#FFFFFF"
             app:cardCornerRadius="43dp"
             app:cardElevation="4dp">
 
+            <!-- Lớp màu xanh bên trong -->
             <androidx.cardview.widget.CardView
-                android:layout_width="72dp"
-                android:layout_height="72dp"
+                android:layout_width="78dp"
+                android:layout_height="78dp"
                 android:layout_gravity="center"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="36dp"
-                app:cardElevation="0dp" />
+                app:cardBackgroundColor="#1a4e3a"
+                app:cardCornerRadius="39dp"
+                app:cardElevation="0dp">
+
+                <!-- Vòng tròn trắng ở giữa -->
+                <androidx.cardview.widget.CardView
+                    android:layout_width="66dp"
+                    android:layout_height="66dp"
+                    android:layout_gravity="center"
+                    app:cardBackgroundColor="#FFFFFF"
+                    app:cardCornerRadius="33dp"
+                    app:cardElevation="0dp" />
+
+            </androidx.cardview.widget.CardView>
+
         </androidx.cardview.widget.CardView>
 
         <!-- Nút bên phải: Xóa ảnh mới chụp -->
@@ -150,8 +230,9 @@
             android:layout_width="56dp"
             android:layout_height="56dp"
             android:alpha="0.35"
+            android:visibility="gone"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Xóa ảnh mới chụp"
+            android:contentDescription="Đã xóa ảnh"
             android:enabled="false"
             android:scaleType="centerInside"
             android:src="@android:drawable/ic_menu_delete"
